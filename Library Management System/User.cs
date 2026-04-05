@@ -52,13 +52,20 @@ namespace Library_Management_System
         public void CalculateFine()
         {
             double totalFine = 0;
+
             foreach (var book in IssuedBooks)
             {
-                int daysPassed = (DateTime.Now - book.IssueDate).Days;
-                int lateDays = daysPassed - CalculateReturnDate();
-                if (lateDays > 0)
-                    totalFine += lateDays * 10;
+                if (book.IssueDate.HasValue)
+                {
+                    int daysPassed = (DateTime.Now - book.IssueDate.Value).Days;
+                    int lateDays = daysPassed - CalculateReturnDate();
+                    if (lateDays > 0)
+                    {
+                        totalFine += lateDays * 10; 
+                    }
+                }
             }
+
             Fine = totalFine;
         }
 

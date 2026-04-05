@@ -11,19 +11,20 @@ namespace Library_Management_System
         private List<Book> books;
         private List<User> users;
 
+        public Library()
+        {
+            books = new List<Book>();
+            users = new List<User>();
+        }
+
         public Book SearchItem(string isbn)
         {
             return books.FirstOrDefault(b => b.ISBN == isbn);
         }
 
-        public Book SearchItem(int code)
-        {
-            return books.FirstOrDefault(b => b.LibraryCode == code);
-        }
-
         public void IssueBook(User user, Book book)
         {
-            if (book.CheckAvailability())
+            if (book.CheckAvailability() && user.CanIssueMoreBooks())
             {
                 book.MarkIssued();
                 user.IssuedBooks.Add(book);
@@ -37,18 +38,28 @@ namespace Library_Management_System
             {
                 book.MarkReturned();
                 user.IssuedBooks.Remove(book);
+                user.CalculateFine();
                 Console.WriteLine($"Book '{book.Title}' returned by {user.Name}.");
             }
         }
 
         public void ReissueBook(User user, Book book)
         {
-            Console.WriteLine($"Book '{book.Title}' reissued to {user.Name}.");
+            if (user.IssuedBooks.Contains(book))
+            {
+                book.MarkIssued(); 
+                Console.WriteLine($"Book '{book.Title}' reissued to {user.Name}.");
+            }
+            else
+            {
+                Console.WriteLine($"{user.Name} has not issued '{book.Title}' so cannot reissue.");
+            }
         }
 
         public void CalculateFine(User user)
         {
-            Console.WriteLine($"Fines calculated for {user.Name}.");
+            user.CalculateFine();
+            Console.WriteLine($"Fines calculated for {user.Name} is {user.Fine}.");
         }
 
         public void AddBook(Book book)
@@ -56,9 +67,9 @@ namespace Library_Management_System
             books.Add(book);
         }
 
-        public void RemoveBook(int code)
+        public void RemoveBook(string isbn)
         {
-            books.RemoveAll(b => b.LibraryCode == code);
+            books.RemoveAll(b => b.ISBN == isbn);
         }
 
         public User Login(string name, int accountNumber)

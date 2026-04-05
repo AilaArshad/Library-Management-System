@@ -11,45 +11,49 @@ namespace Library_Management_System
         private string title;
         private string author;
         private string isbn;
-        private int libraryCode;
         private string category;
         private string status;
-        private DateTime issueDate;
+
+        public Book()
+        {
+            status = "Available";
+            IssueDate = null;
+        }
 
         public string Title
         {
             get => title;
             set => title = value;
         }
-        public DateTime IssueDate
-        {
-            get => issueDate;
-            set => issueDate = value;
-        }
+
         public string Author
         {
             get => author;
             set => author = value;
         }
+
         public string ISBN
         {
             get => isbn;
             set => isbn = value;
         }
-        public int LibraryCode
-        {
-            get => libraryCode;
-            set => libraryCode = value;
-        }
+
         public string Category
         {
             get => category;
             set => category = value;
         }
+
         public string Status
         {
             get => status;
-            set => status = value;
+            private set => status = value;
+        }
+
+        public DateTime? IssueDate
+        {
+            get;
+            private set;
         }
 
         public bool CheckAvailability()
@@ -60,14 +64,19 @@ namespace Library_Management_System
         public void MarkIssued()
         {
             Status = "Issued";
+            IssueDate = DateTime.Now;
         }
+
         public void MarkReturned()
         {
             Status = "Available";
+            IssueDate = null;
         }
+
         public void MarkLost()
         {
             Status = "Lost";
+            IssueDate = null;
         }
     }
 }
